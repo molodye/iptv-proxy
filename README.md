@@ -111,17 +111,21 @@ docker compose up -d
 
 6. 访问 `http://NAS内网IP:8765` 添加直播源，TVBox 填 `http://NAS内网IP:8880`
 
-### 方式二：本地构建
+### 方式二：docker run
 
-在 NAS 上（需已安装 Docker）：
-
-```bash
-git clone <你的仓库地址>
-cd iptv-proxy
-docker build -t iptv-proxy:arm64 .
-mkdir -p data
-docker compose up -d
-```
+docker run -d \
+  --name iptv-proxy \
+  --restart unless-stopped \
+  --network host \
+  -v /docker/iptv-proxy/data:/data \
+  -e TZ=Asia/Shanghai \
+  -e PROXY_PORT=8880 \
+  -e WEB_PORT=8765 \
+  --cap-add SYS_NICE \
+  --device /sys/class/thermal:/sys/class/thermal:ro \
+  --device /sys/devices/system/cpu:/sys/devices/system/cpu:rwm \
+  --tmpfs /tmp \
+  ghcr.io/molodye/iptv-proxy:latest
 
 ---
 
