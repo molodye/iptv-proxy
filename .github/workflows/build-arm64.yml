@@ -1,0 +1,27 @@
+name: build-arm64
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build arm64 image (save to tar)
+        run: |
+          docker buildx build --platform linux/arm64 -t iptv-proxy:arm64 -o type=docker,dest=iptv-proxy-arm64.tar .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iptv-proxy-arm64
+          path: iptv-proxy-arm64.tar
