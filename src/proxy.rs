@@ -1,5 +1,4 @@
 use crate::{affinity, db, logger};
-use bytes::Bytes;
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
@@ -29,7 +28,6 @@ fn parse_url(url: &str) -> anyhow::Result<(String, u16, String)> {
         Some(i) => (&rest[..i], &rest[i..]),
         None => (rest, "/"),
     };
-    // IPv6 形如 [2409:...]:6610
     let (host, port) = if host_port.starts_with('[') {
         let end = host_port.find(']').ok_or_else(|| anyhow::anyhow!("bad ipv6"))?;
         let host = &host_port[1..end];
@@ -75,13 +73,13 @@ async fn proxy_stream(client: &mut TcpStream, source: &str) -> anyhow::Result<()
                 client.write_all(&buf[..n]).await?;
                 total += n as u64;
                 last = Instant::now();
+                
                 // 如果吞吐偏低，短暂升大核（1 秒）再回小核
                 if n < 16 * 1024 && last.elapsed() < Duration::from_millis(50) {
                     affinity::bind_big_cores();
                     tokio::time::sleep(Duration::from_secs(1)).await;
                     affinity::bind_small_cores();
                 }
-                let _ = Bytes::copy_from_slice(&buf[..0]); // 保持零拷贝思路占位
             }
             Ok(Err(e)) => return Err(e.into()),
             Err(_) => anyhow::bail!("stream timeout"),
