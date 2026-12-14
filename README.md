@@ -1,8 +1,4 @@
-下面是一份完整的 `README.md`，直接复制到项目根目录即可。内容涵盖项目简介、功能特性、架构、部署方式、配置说明、GitHub Actions 构建、故障排查和许可证建议。
 
----
-
-```markdown
 # iptv-proxy
 
 一个专为 **家庭 NAS（NanoPC T4 / RK3399 / Debian 11 arm64）** 设计的轻量 IPTV 代理服务。
