@@ -1,0 +1,19 @@
+services:
+  iptv-proxy:
+    image: iptv-proxy:arm64
+    container_name: iptv-proxy
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Asia/Shanghai
+      - PROXY_PORT=8880
+      - WEB_PORT=8765
+    cap_add:
+      - SYS_NICE
+    devices:
+      - /sys/class/thermal:/sys/class/thermal:ro
+      - /sys/devices/system/cpu:/sys/devices/system/cpu:rwm
+    tmpfs:
+      - /tmp
