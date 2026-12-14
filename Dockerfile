@@ -1,4 +1,4 @@
-FROM arm64v8/rust:1.78-slim-bullseye AS builder
+FROM arm64v8/rust:1.78-bookworm AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config libssl-dev libsqlite3-dev sqlite3 && \
@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY . .
 RUN cargo build --release
 
-FROM arm64v8/debian:bullseye-slim
+FROM arm64v8/debian:bookworm-slim
 ENV TZ=Asia/Shanghai
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 RUN apt-get update && apt-get install -y --no-install-recommends \
