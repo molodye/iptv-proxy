@@ -80,12 +80,14 @@ async fn proxy_stream(client: &mut TcpStream, source: &str) -> anyhow::Result<()
                     tokio::time::sleep(Duration::from_secs(1)).await;
                     affinity::bind_small_cores();
                 }
+
+                // 将进度日志检查移入匹配分支内
+                if total % (10 * 1024 * 1024) < n as u64 {
+                    logger::log(format!("transferred {} MB", total / 1024 / 1024));
+                }
             }
             Ok(Err(e)) => return Err(e.into()),
             Err(_) => anyhow::bail!("stream timeout"),
-        }
-        if total % (10 * 1024 * 1024) < n as u64 {
-            logger::log(format!("transferred {} MB", total / 1024 / 1024));
         }
     }
     Ok(())
